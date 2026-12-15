@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#071514" />
+  <meta name="description" content="Observatoire 3D multi-risques de La Réunion : séismes, volcan, météo, cyclones et océan." />
+  <title>Observatoire Réunion — Territoire 3D en direct</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="styles.css?v=observatoire-1" />
+</head>
+<body>
+  <a class="skip-link" href="#controls">Aller aux filtres</a>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Observatoire Réunion, accueil">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span><strong>OBSERVATOIRE 974</strong><small>TERRITOIRE · RISQUES · 3D</small></span>
+      </a>
+      <div class="live-state" id="liveState" role="status" aria-live="polite">
+        <span class="live-dot"></span><span id="liveText">Données en direct</span>
+      </div>
+      <button class="icon-button" id="refreshBtn" type="button" aria-label="Actualiser les données" title="Actualiser">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6v5h-5M4 18v-5h5M6.1 9a7 7 0 0 1 11.6-2.6L20 9M4 15l2.3 2.6A7 7 0 0 0 18 15"/></svg>
+      </button>
+    </header>
+
+    <section class="stage" aria-label="Visualisation 3D multi-risques de La Réunion">
+      <div id="scene" class="scene" tabindex="0" aria-describedby="sceneHelp"></div>
+      <p class="sr-only" id="sceneHelp">Faites glisser pour tourner la carte et utilisez la molette pour zoomer. Les phénomènes observés sont résumés dans le panneau d’information.</p>
+      <div class="map-label island-label" aria-hidden="true"><span>LA RÉUNION</span><small>21,1° S · 55,5° E</small></div>
+      <div class="depth-scale" aria-label="Échelle de profondeur">
+        <span>Surface</span><i></i><span>100 km</span>
+      </div>
+      <div class="north-indicator" aria-hidden="true"><span>N</span><i></i></div>
+      <div class="terrain-badge"><span></span>TERRITOIRE EN DIRECT · 5 COUCHES</div>
+      <div class="map-actions">
+        <button class="map-button" id="homeBtn" type="button" aria-label="Recentrer la vue">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2V5M12 19v3M2 12h3M19 12h3"/></svg>
+        </button>
+        <button class="map-button" id="toggleDepthBtn" type="button" aria-pressed="true" aria-label="Afficher les traits de profondeur">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l8-4 8 4-8 4-8-4Z"/><path d="m4 12 8 4 8-4M4 17l8 4 8-4"/></svg>
+        </button>
+        <button class="map-button" id="toggleCloudsBtn" type="button" aria-pressed="true" aria-label="Afficher les nuages en volume">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .4-8A6 6 0 0 0 6 8a5 5 0 0 0 1 10Z"/></svg>
+        </button>
+      </div>
+      <div class="weather-hud" id="weatherHud" aria-live="polite">
+        <div><small>NUAGES</small><strong id="cloudCover">—</strong></div>
+        <div><small>VENT</small><strong id="windState">—</strong></div>
+        <div class="cyclone-state"><small>CYCLONE ACTIF</small><strong id="cycloneState">Recherche…</strong></div>
+      </div>
+      <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+      <div class="loading" id="loading"><span></span><p>Lecture du catalogue sismique…</p></div>
+    </section>
+
+    <aside class="panel" id="controls">
+      <div class="eyebrow">TABLEAU DE BORD TERRITORIAL</div>
+      <h1>La Réunion,<br><em>vue d’ensemble.</em></h1>
+      <p class="intro">Une lecture 3D unifiée du territoire, de son activité tellurique et des conditions atmosphériques qui l’entourent.</p>
+
+      <nav class="signal-nav" aria-label="Phénomènes surveillés">
+        <div class="signal-item active"><span class="signal-icon quake" aria-hidden="true"></span><small>Séismes</small><strong id="signalQuakes">Actif</strong></div>
+        <div class="signal-item"><span class="signal-icon volcano" aria-hidden="true"></span><small>Volcan</small><strong>Surveillé</strong></div>
+        <div class="signal-item"><span class="signal-icon weather" aria-hidden="true"></span><small>Atmosphère</small><strong>Temps réel</strong></div>
+        <div class="signal-item"><span class="signal-icon ocean" aria-hidden="true"></span><small>Océan</small><strong>Modélisé</strong></div>
+      </nav>
+
+      <div class="module-heading">
+        <div><span class="module-index">01</span><div><small>MODULE ACTIF</small><h2>Activité sismique</h2></div></div>
+        <span class="status-pill"><i></i>Données OVPF</span>
+      </div>
+
+      <div class="metrics" aria-label="Résumé de l’activité sismique">
+        <div><span id="eventCount">—</span><small>séismes</small></div>
+        <div><span id="maxMagnitude">—</span><small>magnitude max.</small></div>
+        <div><span id="lastEvent">—</span><small>dernier signal</small></div>
+      </div>
+
+      <form class="filters" id="filters" aria-label="Filtres de l’activité sismique">
+        <fieldset>
+          <legend>Période</legend>
+          <div class="segmented">
+            <label><input type="radio" name="period" value="1" checked><span>24 h</span></label>
+            <label><input type="radio" name="period" value="7"><span>7 j</span></label>
+            <label><input type="radio" name="period" value="30"><span>30 j</span></label>
+          </div>
+        </fieldset>
+        <label class="range-label" for="magnitude">
+          <span>Magnitude minimale</span><output id="magnitudeValue">Toutes</output>
+        </label>
+        <input id="magnitude" type="range" min="0" max="5" step="0.5" value="0" />
+        <div class="range-ticks" aria-hidden="true"><span>0</span><span>2,5</span><span>5+</span></div>
+      </form>
+
+      <div class="legend" aria-label="Légende de la carte">
+        <div><span class="legend-dot low"></span><small>M &lt; 2,5</small></div>
+        <div><span class="legend-dot medium"></span><small>M 2,5–3,9</small></div>
+        <div><span class="legend-dot high"></span><small>M ≥ 4</small></div>
+        <div class="legend-line"><span></span><small>Profondeur</small></div>
+      </div>
+
+      <section class="event-section" aria-labelledby="eventsTitle">
+        <div class="section-heading"><h2 id="eventsTitle">Signaux sismiques récents</h2><span id="eventShown">0 affiché</span></div>
+        <ol class="event-list" id="eventList"></ol>
+      </section>
+      <footer>
+        <p>Séismes : <a href="https://ws.ipgp.fr/fdsnws/event/1" target="_blank" rel="noreferrer">IPGP · OVPF</a> · météo : <a href="https://open-meteo.com" target="_blank" rel="noreferrer">Open-Meteo</a> · cyclones : <a href="https://www.gdacs.org" target="_blank" rel="noreferrer">GDACS</a> · rendu : <a href="https://threejs.org/examples/webgpu_volume_cloud.html" target="_blank" rel="noreferrer">nuages TSL</a> et <a href="https://threejs.org/examples/#webgpu_backdrop_water" target="_blank" rel="noreferrer">océan Backdrop Water</a>.</p>
+        <p>Dates et heures affichées dans le fuseau de La Réunion (UTC+4). Les localisations apparaissent après validation par un sismologue.</p>
+      </footer>
+    </aside>
+  </main>
+  <noscript>Cette visualisation nécessite JavaScript.</noscript>
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js","three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js","three/tsl":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}
+  </script>
+  <script type="module" src="app.js?v=observatoire-1"></script>
+</body>
+</html>
